@@ -1,0 +1,73 @@
+// server/models/JobApplication.js
+const mongoose = require('mongoose');
+
+// schema for individual notes on a job application
+const noteSchema = new mongoose.Schema({
+    text: {
+        type: String,
+        required: true
+    },
+    createdAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+const jobApplicationSchema = new mongoose.Schema({
+    // links this application to the user who created it
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true
+    },
+    company: {
+        type: String,
+        required: [true, 'Company name is required'],
+        trim: true
+    },
+    role: {
+        type: String,
+        required: [true, 'Role is required'],
+        trim: true
+    },
+    status: {
+        type: String,
+        enum: ['Applied', 'Phone Screen', 'Interview', 'Technical Test', 'Offer', 'Accepted', 'Rejected'],
+        default: 'Applied'
+    },
+    location: {
+        type: String,
+        trim: true
+    },
+    salary: {
+        type: String,
+        trim: true
+    },
+    jobUrl: {
+        type: String,
+        trim: true
+    },
+    source: {
+        type: String,
+        trim: true
+        // e.g. LinkedIn, RemoteOK, Direct
+    },
+    appliedDate: {
+        type: Date,
+        default: Date.now
+    },
+    // notes are embedded directly inside each application
+    notes: [noteSchema],
+    updatedAt: {
+        type: Date,
+        default: Date.now
+    }
+});
+
+// automatically update the updatedAt field every time the document is saved
+jobApplicationSchema.pre('save', function(next) {
+    this.updatedAt = Date.now();
+    next();
+});
+
+module.exports = mongoose.model('JobApplication', jobApplicationSchema);
