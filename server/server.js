@@ -29,7 +29,8 @@ app.get('/health', (req, res) => {
     res.json({ status: 'OK', message: 'Server is running' });
 });
 
-// TODO: add routes here later (auth, jobs, external APIs)
+// routes
+app.use('/api/auth', require('./routes/authRoutes'));
 
 // start the server
 const PORT = process.env.PORT || 5000;
