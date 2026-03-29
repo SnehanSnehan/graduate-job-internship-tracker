@@ -33,11 +33,9 @@ const userSchema = new mongoose.Schema({
 
 // this runs automatically before saving a user to the database
 // it hashes the password so we never store plain text passwords
-userSchema.pre('save', async function(next) {
-    // only hash if password was changed or is new
-    if (!this.isModified('password')) return next();
+userSchema.pre('save', async function() {
+    if (!this.isModified('password')) return;
     this.password = await bcrypt.hash(this.password, 12);
-    next();
 });
 
 // method to compare passwords at login
