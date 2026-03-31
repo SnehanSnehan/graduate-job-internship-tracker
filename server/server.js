@@ -31,6 +31,9 @@ app.get('/health', (req, res) => {
 
 // routes
 app.use('/api/auth', require('./routes/authRoutes'));
+const jobRoutes = require('./routes/jobRoutes');
+app.use('/api/jobs', jobRoutes);
+
 
 // start the server
 const PORT = process.env.PORT || 5000;
