@@ -65,9 +65,8 @@ const jobApplicationSchema = new mongoose.Schema({
 });
 
 // automatically update the updatedAt field every time the document is saved
-jobApplicationSchema.pre('save', function(next) {
+jobApplicationSchema.pre('save', function() {
     this.updatedAt = Date.now();
-    next();
 });
 
 module.exports = mongoose.model('JobApplication', jobApplicationSchema);
