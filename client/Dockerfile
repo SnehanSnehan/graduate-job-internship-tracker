@@ -1,7 +1,7 @@
 # client/Dockerfile
 
 # stage 1 — build the React app
-FROM node:18-alpine AS builder
+FROM node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -16,7 +16,7 @@ COPY . .
 RUN npm run build
 
 # stage 2 — serve the built files with nginx
-FROM nginx:alpine
+FROM nginx:1.25-alpine
 
 # copy the built React files into nginx's serving folder
 COPY --from=builder /app/dist /usr/share/nginx/html
