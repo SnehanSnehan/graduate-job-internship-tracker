@@ -16,7 +16,7 @@ const Jobs = () => {
     useEffect(() => {
         const fetchJobs = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/external/jobs', { headers });
+                const res = await axios.get('/api/external/jobs', { headers });
                 setJobs(res.data);
             } catch (err) {
                 setError('Could not load job listings. Please try again later.');
@@ -30,7 +30,7 @@ const Jobs = () => {
     // track this job — adds it to the user's applications
     const handleTrack = async (job) => {
         try {
-            await axios.post('http://localhost:5000/api/jobs', {
+            await axios.post('/api/jobs', {
                 company: job.company,
                 role: job.role,
                 location: job.location,

@@ -19,14 +19,13 @@ const Applications = () => {
 
     const headers = { Authorization: `Bearer ${token}` };
 
-    // fetch all applications on page load
     useEffect(() => {
         fetchApplications();
     }, []);
 
     const fetchApplications = async () => {
         try {
-            const res = await axios.get('http://localhost:5000/api/jobs', { headers });
+            const res = await axios.get('/api/jobs', { headers });
             setApplications(res.data);
         } catch (err) {
             console.error('Failed to fetch applications:', err);
@@ -39,18 +38,16 @@ const Applications = () => {
         e.preventDefault();
         try {
             if (editingApp) {
-                // update existing application
-                await axios.put(`http://localhost:5000/api/jobs/${editingApp._id}`, form, { headers });
+                await axios.put(`/api/jobs/${editingApp._id}`, form, { headers });
             } else {
-                // create new application
-                await axios.post('http://localhost:5000/api/jobs', form, {
+                await axios.post('/api/jobs', form, {
                     headers: { ...headers, 'Content-Type': 'application/json' }
                 });
             }
             setShowForm(false);
             setEditingApp(null);
             setForm({ company: '', role: '', status: 'Applied', location: '', salary: '', source: '', jobUrl: '' });
-            fetchApplications(); // refresh the list
+            fetchApplications();
         } catch (err) {
             console.error('Failed to save application:', err);
         }
@@ -69,14 +66,13 @@ const Applications = () => {
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this application?')) return;
         try {
-            await axios.delete(`http://localhost:5000/api/jobs/${id}`, { headers });
+            await axios.delete(`/api/jobs/${id}`, { headers });
             fetchApplications();
         } catch (err) {
             console.error('Failed to delete:', err);
         }
     };
 
-    // filter applications by status
     const filtered = filterStatus === 'All'
         ? applications
         : applications.filter(a => a.status === filterStatus);
@@ -92,7 +88,6 @@ const Applications = () => {
                 </button>
             </div>
 
-            {/* add/edit form */}
             {showForm && (
                 <div style={styles.form}>
                     <h3>{editingApp ? 'Edit Application' : 'Add New Application'}</h3>
@@ -129,7 +124,6 @@ const Applications = () => {
                 </div>
             )}
 
-            {/* status filter */}
             <div style={styles.filters}>
                 {['All', ...STATUS_OPTIONS].map(s => (
                     <button key={s} onClick={() => setFilterStatus(s)}
@@ -139,7 +133,6 @@ const Applications = () => {
                 ))}
             </div>
 
-            {/* applications table */}
             {filtered.length === 0 ? (
                 <p>No applications found.</p>
             ) : (

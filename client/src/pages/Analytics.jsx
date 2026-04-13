@@ -26,7 +26,7 @@ const Analytics = () => {
     useEffect(() => {
         const fetchApplications = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/jobs', {
+                const res = await axios.get('/api/jobs', {
                     headers: { Authorization: `Bearer ${token}` }
                 });
                 setApplications(res.data);
