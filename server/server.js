@@ -34,6 +34,7 @@ app.use('/api/auth', require('./routes/authRoutes'));
 const jobRoutes = require('./routes/jobRoutes');
 app.use('/api/jobs', jobRoutes);
 app.use('/api/external', require('./routes/externalRoutes'));
+app.use('/api/admin', require('./routes/adminRoutes'));
 
 
 // start the server
