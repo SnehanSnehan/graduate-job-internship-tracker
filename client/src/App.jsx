@@ -12,6 +12,7 @@ import Dashboard from './pages/Dashboard';
 import Applications from './pages/Applications';
 import Jobs from './pages/Jobs';
 import Analytics from './pages/Analytics';
+import Admin from './pages/Admin';
 
 const App = () => {
     return (
@@ -36,6 +37,9 @@ const App = () => {
                     } />
                     <Route path="/analytics" element={
                         <ProtectedRoute><Analytics /></ProtectedRoute>
+                    } />
+                    <Route path="/admin" element={
+                        <ProtectedRoute><Admin /></ProtectedRoute>
                     } />
                 </Routes>
             </BrowserRouter>
