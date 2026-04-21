@@ -12,12 +12,30 @@ const Applications = () => {
     const [filterStatus, setFilterStatus] = useState('All');
     const [showForm, setShowForm] = useState(false);
     const [editingApp, setEditingApp] = useState(null);
+    const [countries, setCountries] = useState([]);
     const [form, setForm] = useState({
         company: '', role: '', status: 'Applied',
         location: '', salary: '', source: '', jobUrl: ''
     });
 
     const headers = { Authorization: `Bearer ${token}` };
+
+    // fetch countries from RestCountries API via our backend
+    // depends on token so runs when token is available
+    useEffect(() => {
+        const fetchCountries = async () => {
+            if (!token) return;
+            try {
+                const res = await axios.get('/api/external/countries', {
+                    headers: { Authorization: `Bearer ${token}` }
+                });
+                setCountries(res.data);
+            } catch (err) {
+                console.error('Failed to fetch countries:', err);
+            }
+        };
+        fetchCountries();
+    }, [token]);
 
     useEffect(() => {
         fetchApplications();
@@ -104,9 +122,18 @@ const Applications = () => {
                                 style={styles.input}>
                                 {STATUS_OPTIONS.map(s => <option key={s}>{s}</option>)}
                             </select>
-                            <input placeholder="Location" value={form.location}
+
+                            {/* location dropdown powered by RestCountries API */}
+                            <select value={form.location}
                                 onChange={e => setForm({...form, location: e.target.value})}
-                                style={styles.input} />
+                                style={styles.input}>
+                                <option value="">Select Location...</option>
+                                <option value="Remote">Remote</option>
+                                {countries.map(country => (
+                                    <option key={country} value={country}>{country}</option>
+                                ))}
+                            </select>
+
                             <input placeholder="Salary" value={form.salary}
                                 onChange={e => setForm({...form, salary: e.target.value})}
                                 style={styles.input} />

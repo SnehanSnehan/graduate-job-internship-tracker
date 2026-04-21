@@ -1,8 +1,7 @@
 // client/src/context/AuthContext.jsx
 import { createContext, useContext, useState, useEffect } from 'react';
+import axios from 'axios';
 
-// create the context — think of this as a global variable
-// that any component in the app can read from
 const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
@@ -10,32 +9,34 @@ export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // when the app first loads, check if there's a saved token in localStorage
-    // this keeps the user logged in after a page refresh
     useEffect(() => {
         const savedToken = localStorage.getItem('token');
         const savedUser = localStorage.getItem('user');
         if (savedToken && savedUser) {
             setToken(savedToken);
             setUser(JSON.parse(savedUser));
+            // set axios default header so all requests include the token
+            axios.defaults.headers.common['Authorization'] = `Bearer ${savedToken}`;
         }
         setLoading(false);
     }, []);
 
-    // called after successful login or register
     const login = (userData, userToken) => {
         setUser(userData);
         setToken(userToken);
         localStorage.setItem('token', userToken);
         localStorage.setItem('user', JSON.stringify(userData));
+        // set axios default header on login
+        axios.defaults.headers.common['Authorization'] = `Bearer ${userToken}`;
     };
 
-    // called when user clicks logout
     const logout = () => {
         setUser(null);
         setToken(null);
         localStorage.removeItem('token');
         localStorage.removeItem('user');
+        // clear axios default header on logout
+        delete axios.defaults.headers.common['Authorization'];
     };
 
     return (
@@ -45,6 +46,4 @@ export const AuthProvider = ({ children }) => {
     );
 };
 
-// custom hook so any component can easily access auth state
-// usage: const { user, token, login, logout } = useAuth();
 export const useAuth = () => useContext(AuthContext);
