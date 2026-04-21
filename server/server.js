@@ -10,6 +10,8 @@ const connectDB = require('./config/db');
 // load environment variables from .env file — must be before anything else
 dotenv.config();
 
+const logger = require('./config/logger');
+
 const app = express();
 
 // connect to MongoDB Atlas
@@ -36,9 +38,8 @@ app.use('/api/jobs', jobRoutes);
 app.use('/api/external', require('./routes/externalRoutes'));
 app.use('/api/admin', require('./routes/adminRoutes'));
 
-
 // start the server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+    logger.info(`Server running on port ${PORT}`);
 });
