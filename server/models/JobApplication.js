@@ -65,6 +65,9 @@ const jobApplicationSchema = new mongoose.Schema({
 });
 
 // automatically update the updatedAt field every time the document is saved
+// index on user field — every query filters by user so this speeds up lookups
+jobApplicationSchema.index({ user: 1 });
+jobApplicationSchema.index({ user: 1, status: 1 }); // compound index for filtered queries
 jobApplicationSchema.pre('save', function() {
     this.updatedAt = Date.now();
 });
