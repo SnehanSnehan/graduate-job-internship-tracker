@@ -1,13 +1,11 @@
 // client/src/pages/Analytics.jsx
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
 import {
     PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
     BarChart, Bar, XAxis, YAxis, CartesianGrid
 } from 'recharts';
 
-// colours for the pie chart slices
 const STATUS_COLORS = {
     'Applied': '#3498db',
     'Phone Screen': '#9b59b6',
@@ -19,16 +17,13 @@ const STATUS_COLORS = {
 };
 
 const Analytics = () => {
-    const { token } = useAuth();
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchApplications = async () => {
             try {
-                const res = await axios.get('/api/jobs', {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
+                const res = await axios.get('/api/jobs');
                 setApplications(res.data);
             } catch (err) {
                 console.error('Failed to fetch applications:', err);
@@ -37,9 +32,8 @@ const Analytics = () => {
             }
         };
         fetchApplications();
-    }, [token]);
+    }, []);
 
-    // build data for pie chart — count applications per status
     const statusData = Object.entries(
         applications.reduce((acc, app) => {
             acc[app.status] = (acc[app.status] || 0) + 1;
@@ -47,7 +41,6 @@ const Analytics = () => {
         }, {})
     ).map(([name, value]) => ({ name, value }));
 
-    // build data for bar chart — applications per week
     const weeklyData = applications.reduce((acc, app) => {
         const date = new Date(app.appliedDate);
         const weekStart = new Date(date);
@@ -59,9 +52,8 @@ const Analytics = () => {
 
     const barData = Object.entries(weeklyData)
         .map(([week, count]) => ({ week, count }))
-        .slice(-8); // show last 8 weeks only
+        .slice(-8);
 
-    // calculate key statistics
     const total = applications.length;
     const responded = applications.filter(a =>
         ['Phone Screen', 'Interview', 'Technical Test', 'Offer', 'Accepted', 'Rejected'].includes(a.status)
@@ -84,7 +76,6 @@ const Analytics = () => {
             <h1>Analytics</h1>
             <p style={styles.subtitle}>Your job search performance at a glance</p>
 
-            {/* stat cards */}
             <div style={styles.stats}>
                 <div style={styles.statCard}>
                     <h2>{total}</h2>
@@ -110,7 +101,6 @@ const Analytics = () => {
                 </div>
             ) : (
                 <div style={styles.charts}>
-                    {/* pie chart — applications by status */}
                     <div style={styles.chartBox}>
                         <h3>Applications by Status</h3>
                         <ResponsiveContainer width="100%" height={300}>
@@ -137,7 +127,6 @@ const Analytics = () => {
                         </ResponsiveContainer>
                     </div>
 
-                    {/* bar chart — applications per week */}
                     <div style={styles.chartBox}>
                         <h3>Applications Per Week</h3>
                         <ResponsiveContainer width="100%" height={300}>
