@@ -1,19 +1,15 @@
 // client/src/pages/Dashboard.jsx
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
 
 const Dashboard = () => {
-    const { token } = useAuth();
     const [applications, setApplications] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchApplications = async () => {
             try {
-                const response = await axios.get('/api/jobs', {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
+                const response = await axios.get('/api/jobs');
                 setApplications(response.data);
             } catch (err) {
                 console.error('Failed to fetch applications:', err);
@@ -22,9 +18,8 @@ const Dashboard = () => {
             }
         };
         fetchApplications();
-    }, [token]);
+    }, []);
 
-    // calculate summary stats from the applications array
     const total = applications.length;
     const interviews = applications.filter(a => a.status === 'Interview').length;
     const offers = applications.filter(a => a.status === 'Offer' || a.status === 'Accepted').length;
@@ -37,7 +32,6 @@ const Dashboard = () => {
             <h1>Dashboard</h1>
             <p style={styles.subtitle}>Welcome back! Here's your job search summary.</p>
 
-            {/* summary cards */}
             <div style={styles.cards}>
                 <div style={styles.card}>
                     <h3>{total}</h3>
@@ -57,7 +51,6 @@ const Dashboard = () => {
                 </div>
             </div>
 
-            {/* recent applications */}
             <h2 style={styles.sectionTitle}>Recent Applications</h2>
             {applications.length === 0 ? (
                 <p>No applications yet. <a href="/applications">Add your first one!</a></p>
