@@ -5,14 +5,12 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 
 const Admin = () => {
-    const { user, token } = useAuth();
+    const { user } = useAuth();
     const navigate = useNavigate();
     const [users, setUsers] = useState([]);
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState('');
-
-    const headers = { Authorization: `Bearer ${token}` };
 
     // redirect non-admin users away immediately
     useEffect(() => {
@@ -25,26 +23,25 @@ const Admin = () => {
         const fetchAdminData = async () => {
             try {
                 const [usersRes, statsRes] = await Promise.all([
-                    axios.get('/api/admin/users', { headers }),
-                    axios.get('/api/admin/stats', { headers })
+                    axios.get('/api/admin/users'),
+                    axios.get('/api/admin/stats')
                 ]);
                 setUsers(usersRes.data);
                 setStats(statsRes.data);
             } catch (err) {
-                console.error('Failed to fetch admin data:', err);
+                // failed to load admin data
             } finally {
                 setLoading(false);
             }
         };
         fetchAdminData();
-    }, [token]);
+    }, []);
 
     const handlePromote = async (userId) => {
         try {
-            const res = await axios.put(`/api/admin/users/${userId}/promote`, {}, { headers });
+            const res = await axios.put(`/api/admin/users/${userId}/promote`, {});
             setMessage(res.data.message);
-            // refresh users list
-            const usersRes = await axios.get('/api/admin/users', { headers });
+            const usersRes = await axios.get('/api/admin/users');
             setUsers(usersRes.data);
         } catch (err) {
             setMessage(err.response?.data?.message || 'Failed to update role');
@@ -60,7 +57,6 @@ const Admin = () => {
 
             {message && <p style={styles.message}>{message}</p>}
 
-            {/* platform stats */}
             {stats && (
                 <div style={styles.statsRow}>
                     <div style={styles.statCard}>
@@ -74,7 +70,6 @@ const Admin = () => {
                 </div>
             )}
 
-            {/* popular companies */}
             {stats && stats.popularCompanies.length > 0 && (
                 <div style={styles.section}>
                     <h3>Most Tracked Companies</h3>
@@ -97,7 +92,6 @@ const Admin = () => {
                 </div>
             )}
 
-            {/* all users table */}
             <div style={styles.section}>
                 <h3>All Registered Users</h3>
                 <table style={styles.table}>
