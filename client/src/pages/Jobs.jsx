@@ -1,22 +1,18 @@
 // client/src/pages/Jobs.jsx
 import { useState, useEffect } from 'react';
 import axios from 'axios';
-import { useAuth } from '../context/AuthContext';
 
 const Jobs = () => {
-    const { token } = useAuth();
     const [jobs, setJobs] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [search, setSearch] = useState('');
     const [tracked, setTracked] = useState({});
 
-    const headers = { Authorization: `Bearer ${token}` };
-
     useEffect(() => {
         const fetchJobs = async () => {
             try {
-                const res = await axios.get('/api/external/jobs', { headers });
+                const res = await axios.get('/api/external/jobs');
                 setJobs(res.data);
             } catch (err) {
                 setError('Could not load job listings. Please try again later.');
@@ -27,7 +23,6 @@ const Jobs = () => {
         fetchJobs();
     }, []);
 
-    // track this job — adds it to the user's applications
     const handleTrack = async (job) => {
         try {
             await axios.post('/api/jobs', {
@@ -37,16 +32,13 @@ const Jobs = () => {
                 jobUrl: job.jobUrl,
                 source: 'RemoteOK',
                 status: 'Applied'
-            }, { headers: { ...headers, 'Content-Type': 'application/json' } });
-
-            // mark this job as tracked so button changes
+            });
             setTracked(prev => ({ ...prev, [job.id]: true }));
         } catch (err) {
-            console.error('Failed to track job:', err);
+            setError('Failed to track job. Please try again.');
         }
     };
 
-    // filter jobs by search term
     const filtered = jobs.filter(job =>
         job.company?.toLowerCase().includes(search.toLowerCase()) ||
         job.role?.toLowerCase().includes(search.toLowerCase()) ||
@@ -62,7 +54,6 @@ const Jobs = () => {
 
             {error && <p style={styles.error}>{error}</p>}
 
-            {/* search bar */}
             <input
                 placeholder="Search by company, role or tag..."
                 value={search}
@@ -72,7 +63,6 @@ const Jobs = () => {
 
             <p style={styles.count}>{filtered.length} jobs found</p>
 
-            {/* job cards */}
             <div style={styles.grid}>
                 {filtered.map(job => (
                     <div key={job.id} style={styles.card}>
@@ -82,14 +72,11 @@ const Jobs = () => {
                         </div>
                         <p style={styles.location}>📍 {job.location}</p>
                         {job.salary && <p style={styles.salary}>💰 {job.salary}</p>}
-
-                        {/* tags */}
                         <div style={styles.tags}>
                             {job.tags?.slice(0, 4).map(tag => (
                                 <span key={tag} style={styles.tag}>{tag}</span>
                             ))}
                         </div>
-
                         <div style={styles.cardFooter}>
                             <a href={job.jobUrl} target="_blank" rel="noreferrer" style={styles.viewBtn}>
                                 View Job

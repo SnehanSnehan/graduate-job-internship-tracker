@@ -12,7 +12,7 @@ const Dashboard = () => {
                 const response = await axios.get('/api/jobs');
                 setApplications(response.data);
             } catch (err) {
-                console.error('Failed to fetch applications:', err);
+                setLoading(false);
             } finally {
                 setLoading(false);
             }

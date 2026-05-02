@@ -18,20 +18,15 @@ const Applications = () => {
         location: '', salary: '', source: '', jobUrl: ''
     });
 
-    const headers = { Authorization: `Bearer ${token}` };
-
-    // fetch countries from RestCountries API via our backend
-    // depends on token so runs when token is available
+    // fetch countries when token is available
     useEffect(() => {
         const fetchCountries = async () => {
             if (!token) return;
             try {
-                const res = await axios.get('/api/external/countries', {
-                    headers: { Authorization: `Bearer ${token}` }
-                });
+                const res = await axios.get('/api/external/countries');
                 setCountries(res.data);
             } catch (err) {
-                console.error('Failed to fetch countries:', err);
+                // countries failed to load — dropdown will just show Remote
             }
         };
         fetchCountries();
@@ -43,10 +38,10 @@ const Applications = () => {
 
     const fetchApplications = async () => {
         try {
-            const res = await axios.get('/api/jobs', { headers });
+            const res = await axios.get('/api/jobs');
             setApplications(res.data);
         } catch (err) {
-            console.error('Failed to fetch applications:', err);
+            // failed to load applications
         } finally {
             setLoading(false);
         }
@@ -56,18 +51,16 @@ const Applications = () => {
         e.preventDefault();
         try {
             if (editingApp) {
-                await axios.put(`/api/jobs/${editingApp._id}`, form, { headers });
+                await axios.put(`/api/jobs/${editingApp._id}`, form);
             } else {
-                await axios.post('/api/jobs', form, {
-                    headers: { ...headers, 'Content-Type': 'application/json' }
-                });
+                await axios.post('/api/jobs', form);
             }
             setShowForm(false);
             setEditingApp(null);
             setForm({ company: '', role: '', status: 'Applied', location: '', salary: '', source: '', jobUrl: '' });
             fetchApplications();
         } catch (err) {
-            console.error('Failed to save application:', err);
+            // failed to save
         }
     };
 
@@ -84,10 +77,10 @@ const Applications = () => {
     const handleDelete = async (id) => {
         if (!window.confirm('Delete this application?')) return;
         try {
-            await axios.delete(`/api/jobs/${id}`, { headers });
+            await axios.delete(`/api/jobs/${id}`);
             fetchApplications();
         } catch (err) {
-            console.error('Failed to delete:', err);
+            // failed to delete
         }
     };
 

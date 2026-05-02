@@ -26,7 +26,7 @@ const Analytics = () => {
                 const res = await axios.get('/api/jobs');
                 setApplications(res.data);
             } catch (err) {
-                console.error('Failed to fetch applications:', err);
+                setLoading(false);
             } finally {
                 setLoading(false);
             }

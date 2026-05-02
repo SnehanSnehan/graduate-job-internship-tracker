@@ -1,6 +1,7 @@
 // server/controllers/authController.js
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const logger = require('../config/logger');
 
 // helper function to generate a JWT token for a user
 const generateToken = (id) => {
@@ -10,21 +11,16 @@ const generateToken = (id) => {
 };
 
 // POST /api/auth/register
-// creates a new user account
 const register = async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
-        // check if a user with this email already exists
         const existingUser = await User.findOne({ email });
         if (existingUser) {
             return res.status(400).json({ message: 'Email already registered' });
         }
 
-        // create the new user — password gets hashed automatically by the User model
         const user = await User.create({ name, email, password });
-
-        // generate a token so the user is logged in immediately after registering
         const token = generateToken(user._id);
 
         res.status(201).json({
@@ -37,24 +33,21 @@ const register = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Register error:', error.message);
+        logger.error(`Register error: ${error.message}`);
         res.status(500).json({ message: 'Server error during registration' });
     }
 };
 
 // POST /api/auth/login
-// logs in an existing user
 const login = async (req, res) => {
     try {
         const { email, password } = req.body;
 
-        // find the user by email
         const user = await User.findOne({ email });
         if (!user) {
             return res.status(401).json({ message: 'Invalid email or password' });
         }
 
-        // check if the password matches using the method we defined in User.js
         const isMatch = await user.comparePassword(password);
         if (!isMatch) {
             return res.status(401).json({ message: 'Invalid email or password' });
@@ -72,13 +65,12 @@ const login = async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Login error:', error.message);
+        logger.error(`Login error: ${error.message}`);
         res.status(500).json({ message: 'Server error during login' });
     }
 };
 
 // GET /api/auth/me
-// returns the currently logged in user's details
 const getMe = async (req, res) => {
     try {
         res.json({
@@ -90,6 +82,7 @@ const getMe = async (req, res) => {
             }
         });
     } catch (error) {
+        logger.error(`GetMe error: ${error.message}`);
         res.status(500).json({ message: 'Server error' });
     }
 };
