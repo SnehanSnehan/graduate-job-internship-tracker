@@ -2,13 +2,19 @@
 version: '3.8'
 
 services:
-  # backend Express server
   server:
     build: ./server
     ports:
       - "5000:5000"
-    env_file:
-      - ./server/.env
+    environment:
+      - MONGO_URI=${MONGO_URI}
+      - JWT_SECRET=${JWT_SECRET}
+      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
+      - PORT=${PORT}
+      - REMOTEOK_API_URL=${REMOTEOK_API_URL}
+      - COUNTRIES_API_URL=${COUNTRIES_API_URL}
+      - CLIENT_URL=${CLIENT_URL}
+      - NODE_ENV=${NODE_ENV}
     networks:
       - app-network
     restart: unless-stopped
@@ -19,7 +25,6 @@ services:
       retries: 3
       start_period: 10s
 
-  # frontend React app served by nginx
   client:
     build: ./client
     ports:
@@ -31,7 +36,6 @@ services:
       - app-network
     restart: unless-stopped
 
-# shared network so containers can talk to each other
 networks:
   app-network:
     driver: bridge
