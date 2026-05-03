@@ -1,6 +1,4 @@
 # docker-compose.cicd.yml
-# This file overrides docker-compose.yml during CI/CD deployment on the fyp server
-
 services:
   server:
     image: ${CI_REGISTRY_IMAGE}/server:${CI_COMMIT_REF_SLUG}
@@ -10,6 +8,6 @@ services:
   client:
     image: ${CI_REGISTRY_IMAGE}/client:${CI_COMMIT_REF_SLUG}
     ports:
-      - "127.0.0.1:${CI_API_PORT}:80"
+      - "127.0.0.1:${CI_CLIENT_PORT}:80"
     depends_on:
       - server
