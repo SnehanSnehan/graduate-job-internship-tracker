@@ -6,15 +6,8 @@ services:
     build: ./server
     ports:
       - "5000:5000"
-    environment:
-      - MONGO_URI=${MONGO_URI}
-      - JWT_SECRET=${JWT_SECRET}
-      - JWT_EXPIRES_IN=${JWT_EXPIRES_IN}
-      - PORT=${PORT}
-      - REMOTEOK_API_URL=${REMOTEOK_API_URL}
-      - COUNTRIES_API_URL=${COUNTRIES_API_URL}
-      - CLIENT_URL=${CLIENT_URL}
-      - NODE_ENV=${NODE_ENV}
+    env_file:
+      - ./server/.env
     networks:
       - app-network
     restart: unless-stopped
