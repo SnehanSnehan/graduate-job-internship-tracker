@@ -43,9 +43,10 @@ const Analytics = () => {
 
     const weeklyData = applications.reduce((acc, app) => {
         const date = new Date(app.appliedDate);
-        const weekStart = new Date(date);
-        weekStart.setDate(date.getDate() - date.getDay());
-        const weekKey = weekStart.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', timeZone: 'Europe/Dublin' });
+        const day = date.getUTCDay();
+        const weekStartMs = date.getTime() - day * 24 * 60 * 60 * 1000;
+        const weekStart = new Date(weekStartMs);
+        const weekKey = weekStart.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' });
         acc[weekKey] = (acc[weekKey] || 0) + 1;
         return acc;
     }, {});
