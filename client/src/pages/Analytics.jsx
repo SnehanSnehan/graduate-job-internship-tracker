@@ -34,6 +34,7 @@ const Analytics = () => {
         fetchApplications();
     }, []);
 
+    // build data for pie chart — count applications per status
     const statusData = Object.entries(
         applications.reduce((acc, app) => {
             acc[app.status] = (acc[app.status] || 0) + 1;
@@ -41,19 +42,15 @@ const Analytics = () => {
         }, {})
     ).map(([name, value]) => ({ name, value }));
 
-    const weeklyData = applications.reduce((acc, app) => {
-        const date = new Date(app.appliedDate);
-        const day = date.getUTCDay();
-        const weekStartMs = date.getTime() - day * 24 * 60 * 60 * 1000;
-        const weekStart = new Date(weekStartMs);
-        const weekKey = weekStart.toLocaleDateString('en-GB', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-        acc[weekKey] = (acc[weekKey] || 0) + 1;
-        return acc;
-    }, {});
-
-    const barData = Object.entries(weeklyData)
-        .map(([week, count]) => ({ week, count }))
-        .slice(-8);
+    // build data for bar chart — applications by source
+    const sourceData = Object.entries(
+        applications.reduce((acc, app) => {
+            const source = app.source || 'Other';
+            acc[source] = (acc[source] || 0) + 1;
+            return acc;
+        }, {})
+    ).map(([source, count]) => ({ source, count }))
+     .sort((a, b) => b.count - a.count);
 
     const total = applications.length;
     const responded = applications.filter(a =>
@@ -102,6 +99,7 @@ const Analytics = () => {
                 </div>
             ) : (
                 <div style={styles.charts}>
+                    {/* pie chart — applications by status */}
                     <div style={styles.chartBox}>
                         <h3>Applications by Status</h3>
                         <ResponsiveContainer width="100%" height={300}>
@@ -128,12 +126,13 @@ const Analytics = () => {
                         </ResponsiveContainer>
                     </div>
 
+                    {/* bar chart — applications by source */}
                     <div style={styles.chartBox}>
-                        <h3>Applications Per Week</h3>
+                        <h3>Applications by Source</h3>
                         <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={barData}>
+                            <BarChart data={sourceData}>
                                 <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="week" />
+                                <XAxis dataKey="source" />
                                 <YAxis allowDecimals={false} />
                                 <Tooltip />
                                 <Bar dataKey="count" fill="#2c3e50" name="Applications" />
