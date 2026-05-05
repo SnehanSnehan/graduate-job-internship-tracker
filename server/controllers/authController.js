@@ -87,4 +87,28 @@ const getMe = async (req, res) => {
     }
 };
 
-module.exports = { register, login, getMe };
+// POST /api/auth/reset-password
+// allows user to reset password by providing email and new password
+const resetPassword = async (req, res) => {
+    try {
+        const { email, newPassword } = req.body;
+
+        // find user by email
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(404).json({ message: 'No account found with that email address' });
+        }
+
+        // update the password — pre-save hook will hash it automatically
+        user.password = newPassword;
+        await user.save();
+
+        logger.info(`Password reset for user: ${email}`);
+        res.json({ message: 'Password reset successfully. You can now login with your new password.' });
+    } catch (error) {
+        logger.error(`Reset password error: ${error.message}`);
+        res.status(500).json({ message: 'Server error during password reset' });
+    }
+};
+
+module.exports = { register, login, getMe, resetPassword };

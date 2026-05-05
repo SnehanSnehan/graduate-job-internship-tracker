@@ -13,6 +13,7 @@ import Applications from './pages/Applications';
 import Jobs from './pages/Jobs';
 import Analytics from './pages/Analytics';
 import Admin from './pages/Admin';
+import ForgotPassword from './pages/ForgotPassword';
 
 const App = () => {
     return (
@@ -24,7 +25,7 @@ const App = () => {
                     <Route path="/" element={<Home />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/register" element={<Register />} />
-
+                    <Route path="/forgot-password" element={<ForgotPassword />} />
                     {/* protected routes — user must be logged in */}
                     <Route path="/dashboard" element={
                         <ProtectedRoute><Dashboard /></ProtectedRoute>
