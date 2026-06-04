@@ -15,7 +15,8 @@ const Applications = () => {
     const [countries, setCountries] = useState([]);
     const [form, setForm] = useState({
         company: '', role: '', status: 'Applied',
-        location: '', salary: '', source: '', jobUrl: ''
+        location: '', salary: '', source: '', jobUrl: '',
+        jobId: '', referralName: ''
     });
 
     // fetch countries when token is available
@@ -57,7 +58,11 @@ const Applications = () => {
             }
             setShowForm(false);
             setEditingApp(null);
-            setForm({ company: '', role: '', status: 'Applied', location: '', salary: '', source: '', jobUrl: '' });
+            setForm({
+                company: '', role: '', status: 'Applied',
+                location: '', salary: '', source: '', jobUrl: '',
+                jobId: '', referralName: ''
+            });
             fetchApplications();
         } catch (err) {
             // failed to save
@@ -69,7 +74,8 @@ const Applications = () => {
         setForm({
             company: app.company, role: app.role, status: app.status,
             location: app.location || '', salary: app.salary || '',
-            source: app.source || '', jobUrl: app.jobUrl || ''
+            source: app.source || '', jobUrl: app.jobUrl || '',
+            jobId: app.jobId || '', referralName: app.referralName || ''
         });
         setShowForm(true);
     };
@@ -136,6 +142,12 @@ const Applications = () => {
                             <input placeholder="Job URL" value={form.jobUrl}
                                 onChange={e => setForm({...form, jobUrl: e.target.value})}
                                 style={styles.input} />
+                            <input placeholder="Job ID (optional)" value={form.jobId}
+                                onChange={e => setForm({...form, jobId: e.target.value})}
+                                style={styles.input} />
+                            <input placeholder="Referral Name (optional)" value={form.referralName}
+                                onChange={e => setForm({...form, referralName: e.target.value})}
+                                style={styles.input} />
                         </div>
                         <button type="submit" style={styles.saveBtn}>
                             {editingApp ? 'Save Changes' : 'Add Application'}
@@ -163,6 +175,8 @@ const Applications = () => {
                             <th>Role</th>
                             <th>Status</th>
                             <th>Location</th>
+                            <th>Job ID</th>
+                            <th>Referral</th>
                             <th>Date Applied</th>
                             <th>Actions</th>
                         </tr>
@@ -174,6 +188,8 @@ const Applications = () => {
                                 <td>{app.role}</td>
                                 <td>{app.status}</td>
                                 <td>{app.location || '—'}</td>
+                                <td>{app.jobId || '—'}</td>
+                                <td>{app.referralName || '—'}</td>
                                 <td>{new Date(app.appliedDate).toLocaleDateString()}</td>
                                 <td>
                                     <button onClick={() => handleEdit(app)} style={styles.editBtn}>Edit</button>
