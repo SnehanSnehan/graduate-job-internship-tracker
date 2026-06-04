@@ -17,11 +17,16 @@ const getJobs = async (req, res) => {
 // POST /api/jobs
 const createJob = async (req, res) => {
     try {
-        const { company, role, status, location, salary, jobUrl, source, appliedDate } = req.body;
+        const { company, role, status, location, salary, jobUrl, source, jobId, referralName, appliedDate } = req.body;
+
+        // automatically set follow-up reminder to 3 days from now
+        const followUpDate = new Date();
+        followUpDate.setDate(followUpDate.getDate() + 3);
 
         const job = await JobApplication.create({
             user: req.user._id,
-            company, role, status, location, salary, jobUrl, source, appliedDate
+            company, role, status, location, salary, jobUrl,
+            source, jobId, referralName, appliedDate, followUpDate
         });
 
         res.status(201).json(job);
@@ -43,7 +48,7 @@ const updateJob = async (req, res) => {
             return res.status(404).json({ message: 'Job application not found' });
         }
 
-        const { company, role, status, location, salary, jobUrl, source, appliedDate } = req.body;
+        const { company, role, status, location, salary, jobUrl, source, jobId, referralName, appliedDate } = req.body;
 
         if (company) job.company = company;
         if (role) job.role = role;
@@ -52,6 +57,8 @@ const updateJob = async (req, res) => {
         if (salary !== undefined) job.salary = salary;
         if (jobUrl !== undefined) job.jobUrl = jobUrl;
         if (source !== undefined) job.source = source;
+        if (jobId !== undefined) job.jobId = jobId;
+        if (referralName !== undefined) job.referralName = referralName;
         if (appliedDate) job.appliedDate = appliedDate;
 
         await job.save();
