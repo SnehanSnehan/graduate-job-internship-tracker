@@ -52,6 +52,21 @@ const jobApplicationSchema = new mongoose.Schema({
         trim: true
         // e.g. LinkedIn, RemoteOK, Direct
     },
+    jobId: {
+        type: String,
+        trim: true
+        // job posting ID from the company's system
+    },
+    referralName: {
+        type: String,
+        trim: true
+        // name of person who referred you for this role
+    },
+    followUpDate: {
+        type: Date,
+        default: null
+        // automatically set to 3 days after applying
+    },
     appliedDate: {
         type: Date,
         default: Date.now
